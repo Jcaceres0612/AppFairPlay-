@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AppFairPlay | Gestión Deportiva Profesional</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Rajdhani para estética deportiva -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        sport: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#070b14',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        },
+                        emerald: {
+                            450: '#10b981',
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para scrollbars y detalles visuales deportivos */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+        .pitch-pattern {
+            background-color: #0f172a;
+            background-image: radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.2); }
+        }
+        .live-dot {
+            animation: pulse-live 1.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-navy-900 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white overflow-x-hidden">
+
+<!-- Contenedor Principal Flex -->
+<div class="flex min-h-screen">
+
+    <!-- Overlay móvil para sidebar -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden backdrop-blur-sm transition-opacity"></div>
+
+    <!-- SIDEBAR FIJO -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-navy-950 border-r border-slate-800/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <div>
+            <!-- Logo Brand -->
+            <div class="h-20 flex items-center justify-between px-6 border-b border-slate-800/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                        <i class="fa-solid fa-shield-halved text-navy-950 text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-sport font-bold text-2xl tracking-wider text-white">APP<span class="text-emerald-500">FAIRPLAY</span></span>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Torneos & Gestión</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-2">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Menú de Navegación -->
+            <nav class="p-4 space-y-1.5" id="main-nav">
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Panel Principal</p>
+
+                <button onclick="navigate('dashboard')" data-view="dashboard" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                    <i class="fa-solid fa-chart-line w-5 text-center"></i>
+                    <span>Dashboard General</span>
+                </button>
+
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-5 mb-2">Entidades del Sistema</p>
+
+                <button onclick="navigate('jugadores')" data-view="jugadores" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all">
+                    <div class="flex items-center gap-3.5">
+                        <i class="fa-solid fa-person-running w-5 text-center"></i>
+                        <span>Jugadores</span>
+                    </div>
+                    <span id="badge-jugadores" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <button onclick="navigate('equipos')" data-view="equipos" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all">
+                    <div class="flex items-center gap-3.5">
+                        <i class="fa-solid fa-shield w-5 text-center"></i>
+                        <span>Equipos</span>
+                    </div>
+                    <span id="badge-equipos" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <button onclick="navigate('plantillas')" data-view="plantillas" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all">
+                    <div class="flex items-center gap-3.5">
+                        <i class="fa-solid fa-shirt w-5 text-center"></i>
+                        <span>Plantillas & Dorsales</span>
+                    </div>
+                    <span id="badge-plantillas" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <button onclick="navigate('partidos')" data-view="partidos" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all">
+                    <div class="flex items-center gap-3.5">
+                        <i class="fa-solid fa-futbol w-5 text-center"></i>
+                        <span>Partidos & Resultados</span>
+                    </div>
+                    <span id="badge-partidos" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <button onclick="navigate('posiciones')" data-view="posiciones" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all">
+                    <div class="flex items-center gap-3.5">
+                        <i class="fa-solid fa-map-pin w-5 text-center"></i>
+                        <span>Posiciones</span>
+                    </div>
+                    <span id="badge-posiciones" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Pie del Sidebar: Estado API Spring Boot -->
+        <div class="p-4 border-t border-slate-800/80">
+            <div class="bg-navy-900 rounded-xl p-3.5 border border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-300 flex items-center gap-2">
+                            <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            Backend Spring Boot
+                        </span>
+                    <button onclick="openApiConfigModal()" class="text-xs text-emerald-400 hover:text-emerald-300 underline font-medium">
+                        Configurar
+                    </button>
+                </div>
+                <p id="api-status-text" class="text-[11px] text-slate-400 leading-relaxed">
+                    Modo Demo Local (Almacenamiento en vivo). Listo para conectar a <code class="text-slate-300">localhost:8080</code>.
+                </p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0 pitch-pattern">
+
+        <!-- TOPBAR / HEADER -->
+        <header class="h-20 bg-navy-950/80 backdrop-blur-md border-b border-slate-800/80 sticky top-0 z-20 px-4 sm:px-8 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h1 id="page-title" class="font-sport text-2xl sm:text-3xl font-bold tracking-wide text-white uppercase">Dashboard General</h1>
+                    <p id="page-subtitle" class="text-xs text-slate-400 hidden sm:block">Resumen operativo de torneos, plantillas y encuentros deportivos</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Indicador rápido API en Header -->
+                <button onclick="openApiConfigModal()" class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-medium transition-all">
+                    <i class="fa-solid fa-server text-emerald-400"></i>
+                    <span id="header-api-badge" class="hidden md:inline text-slate-200">API: Modo Demo Local</span>
+                    <span class="md:hidden text-slate-200">API</span>
+                </button>
+
+                <!-- Botón Resetear Datos Demo -->
+                <button onclick="confirmResetDemo()" title="Restaurar datos de prueba iniciales" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-300 hover:text-white transition-all">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENEDOR DINÁMICO DE VISTAS -->
+        <main id="app-content" class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+            <!-- Se renderiza dinámicamente con JavaScript -->
+        </main>
+
+    </div>
+</div>
+
+<!-- SISTEMA DE NOTIFICACIONES TOAST -->
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+<!-- MODAL GENÉRICO REUTILIZABLE -->
+<div id="modal-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-card" class="bg-navy-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all">
+        <div class="px-6 py-4 bg-navy-950/60 border-b border-slate-700/80 flex items-center justify-between">
+            <h3 id="modal-title" class="font-sport text-xl font-bold tracking-wide text-white uppercase">Título Modal</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div id="modal-body" class="p-6">
+            <!-- Formulario inyectado dinámicamente -->
+        </div>
+    </div>
+</div>
+
+<!-- LÓGICA DE LA APLICACIÓN (ESTADO, API ADAPTER, CRUD & VISTAS) -->
+<script>
+    // ============================================================================
+    // 1. CONFIGURACIÓN DE API Y ESTADO GLOBAL (ARQUITECTURA SPRING BOOT COMPATIBLE)
+    // ============================================================================
+    const STORAGE_KEY = 'appfairplay_data_v1';
+    const CONFIG_KEY = 'appfairplay_api_config_v1';
+
+    let apiConfig = JSON.parse(localStorage.getItem(CONFIG_KEY)) || {
+        baseUrl: 'http://localhost:8080/api',
+        useDemoMode: true // true = localStorage en vivo | false = fetch() real a Spring Boot
+    };
+
+    // Datos iniciales realistas en español (Colombia / Latinoamérica)
+    const initialSeedData = {
+        posiciones: [
+            { id: 1, codigo: 'POR', nombre: 'Portero', descripcion: 'Guardameta encargado de defender el arco y organizar la salida.' },
+            { id: 2, codigo: 'DFC', nombre: 'Defensa Central', descripcion: 'Zaguero encargado de la marca en el área y juego aéreo.' },
+            { id: 3, codigo: 'LAT', nombre: 'Lateral', descripcion: 'Defensor de banda con proyección ofensiva y repliegue rápido.' },
+            { id: 4, codigo: 'MCD', nombre: 'Mediocampista Defensivo', descripcion: 'Volante de recuperación, equilibrio y primer pase.' },
+            { id: 5, codigo: 'MCO', nombre: 'Mediocampista Ofensivo', descripcion: 'Volante creativo encargado de generar juego y asistencias.' },
+            { id: 6, codigo: 'DEL', nombre: 'Delantero Centro', descripcion: 'Atacante principal encargado de finalizar las jugadas de gol.' }
+        ],
+        jugadores: [
+            { id: 1, nombre: 'Mateo', apellido: 'Restrepo', documento: '1037654321', edad: 24, telefono: '3104567890', correo: 'mateo.restrepo@fairplay.co', posicionId: 6 },
+            { id: 2, nombre: 'Santiago', apellido: 'Giraldo', documento: '1020489123', edad: 27, telefono: '3157891234', correo: 'santi.giraldo@fairplay.co', posicionId: 5 },
+            { id: 3, nombre: 'Camilo', apellido: 'Vargas', documento: '1017234987', edad: 29, telefono: '3009876543', correo: 'camilo.vargas@fairplay.co', posicionId: 1 },
+            { id: 4, nombre: 'Andrés', apellido: 'Mosquera', documento: '1036987412', edad: 25, telefono: '3126549870', correo: 'andres.mosquera@fairplay.co', posicionId: 2 },
+            { id: 5, nombre: 'Sebastián', apellido: 'Quintero', documento: '1040789654', edad: 22, telefono: '3183214569', correo: 'sebas.quintero@fairplay.co', posicionId: 3 },
+            { id: 6, nombre: 'Juan Pablo', apellido: 'Arango', documento: '1035412896', edad: 26, telefono: '3017418529', correo: 'jp.arango@fairplay.co', posicionId: 4 },
+            { id: 7, nombre: 'Daniel', apellido: 'Ospina', documento: '1018963258', edad: 23, telefono: '3148529630', correo: 'daniel.ospina@fairplay.co', posicionId: 1 },
+            { id: 8, nombre: 'Luis Fernando', apellido: 'Díaz', documento: '1065874123', edad: 25, telefono: '3209638527', correo: 'lucho.diaz@fairplay.co', posicionId: 6 }
+        ],
+        equipos: [
+            { id: 1, nombre: 'Atlético Laureles FC', categoria: 'Libre Masculino', ciudad: 'Medellín', directorTecnico: 'Carlos Osorio', color: '#10b981' },
+            { id: 2, nombre: 'Deportivo Envigado Sur', categoria: 'Libre Masculino', ciudad: 'Envigado', directorTecnico: 'Hernán Darío Gómez', color: '#f59e0b' },
+            { id: 3, nombre: 'Real Poblado United', categoria: 'Sub-25', ciudad: 'Medellín', directorTecnico: 'Alejandro Restrepo', color: '#3b82f6' },
+            { id: 4, nombre: 'Sporting Sabaneta', categoria: 'Libre Masculino', ciudad: 'Sabaneta', directorTecnico: 'Leonel Álvarez', color: '#ef4444' }
+        ],
+        equipoJugadores: [
+            { id: 1, equipoId: 1, jugadorId: 3, dorsal: 1, rol: 'Capitán / Titular' },
+            { id: 2, equipoId: 1, jugadorId: 4, dorsal: 4, rol: 'Titular' },
+            { id: 3, equipoId: 1, jugadorId: 2, dorsal: 10, rol: 'Titular' },
+            { id: 4, equipoId: 1, jugadorId: 1, dorsal: 9, rol: 'Goleador' },
+            { id: 5, equipoId: 2, jugadorId: 7, dorsal: 12, rol: 'Titular' },
+            { id: 6, equipoId: 2, jugadorId: 6, dorsal: 5, rol: 'Capitán' },
+            { id: 7, equipoId: 2, jugadorId: 8, dorsal: 7, rol: 'Titular' },
+            { id: 8, equipoId: 3, jugadorId: 5, dorsal: 2, rol: 'Titular' }
+        ],
+        partidos: [
+            { id: 1, equipoLocalId: 1, equipoVisitanteId: 2, fechaHora: '2026-11-28T19:30', cancha: 'Cancha Sintética Marte #1', golesLocal: 3, golesVisitante: 2, estado: 'FINALIZADO' },
+            { id: 2, equipoLocalId: 3, equipoVisitanteId: 4, fechaHora: '2026-11-29T20:00', cancha: 'Estadio Polideportivo Sur', golesLocal: 1, golesVisitante: 1, estado: 'EN_JUEGO' },
+            { id: 3, equipoLocalId: 1, equipoVisitanteId: 3, fechaHora: '2026-12-03T18:45', cancha: 'Unidad Deportiva Atanasio', golesLocal: 0, golesVisitante: 0, estado: 'PROGRAMADO' },
+            { id: 4, equipoLocalId: 2, equipoVisitanteId: 4, fechaHora: '2026-12-05T21:00', cancha: 'Cancha El Dorado', golesLocal: 0, golesVisitante: 0, estado: 'PROGRAMADO' }
+        ],
+        actividadReciente: [
+            { texto: 'Resultado registrado: Atlético Laureles FC 3 - 2 Deportivo Envigado Sur', tiempo: 'Hace 2 horas', icono: 'fa-futbol', color: 'text-emerald-400' },
+            { texto: 'Luis Fernando Díaz asignado con dorsal #7 a Deportivo Envigado Sur', tiempo: 'Hace 5 horas', icono: 'fa-shirt', color: 'text-blue-400' },
+            { texto: 'Nuevo encuentro programado en Unidad Deportiva Atanasio', tiempo: 'Ayer', icono: 'fa-calendar-check', color: 'text-amber-400' }
+        ]
+    };
+
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(initialSeedData);
+    let currentView = 'dashboard';
+    let selectedEquipoPlantillaId = db.equipos[0]?.id || null;
+
+    function saveDb() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        updateSidebarBadges();
+    }
+
+    function logActivity(texto, icono = 'fa-bolt', color = 'text-emerald-400') {
+        db.actividadReciente.unshift({
+            texto,
+            tiempo: 'Justo ahora',
+            icono,
+            color
+        });
+        if (db.actividadReciente.length > 8) db.actividadReciente.pop();
+    }
+
+    // ============================================================================
+    // 2. CAPA DE SERVICIO REST (SOPORTA MODO DEMO LOCAL O FETCH REAL SPRING BOOT)
+    // ============================================================================
+    async function apiRequest(endpoint, method = 'GET', payload = null) {
+        if (apiConfig.useDemoMode) {
+            // Simulación fluida en memoria + localStorage
+            return { ok: true, demo: true };
+        }
+
+        try {
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (payload) options.body = JSON.stringify(payload);
+
+            const response = await fetch(`${apiConfig.baseUrl}${endpoint}`, options);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = method !== 'DELETE' ? await response.json() : null;
+            return { ok: true, data };
+        } catch (error) {
+            showToast(`Error conectando con Spring Boot (${endpoint}): ${error.message}. Operando en caché local.`, 'warning');
+            return { ok: false, error };
+        }
+    }
+
+    async function syncFromSpringBoot() {
+        if (apiConfig.useDemoMode) return;
+        try {
+            const [posRes, jugRes, eqRes, eqJugRes, parRes] = await Promise.all([
+                fetch(`${apiConfig.baseUrl}/posiciones`),
+                fetch(`${apiConfig.baseUrl}/jugadores`),
+                fetch(`${apiConfig.baseUrl}/equipos`),
+                fetch(`${apiConfig.baseUrl}/equipo-jugadores`),
+                fetch(`${apiConfig.baseUrl}/partidos`)
+            ]);
+            if (posRes.ok && jugRes.ok && eqRes.ok && eqJugRes.ok && parRes.ok) {
+                db.posiciones = await posRes.json();
+                db.jugadores = await jugRes.json();
+                db.equipos = await eqRes.json();
+                db.equipoJugadores = await eqJugRes.json();
+                db.partidos = await parRes.json();
+                saveDb();
+                renderCurrentView();
+                showToast('Datos sincronizados exitosamente desde Spring Boot', 'success');
+            }
+        } catch (e) {
+            showToast('No se pudo conectar con ' + apiConfig.baseUrl + '. Verifica que el servidor Java esté activo.', 'error');
+        }
+    }
+
+    // ============================================================================
+    // 3. NAVEGACIÓN Y UTILIDADES DE INTERFAZ
+    // ============================================================================
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        sidebar.classList.toggle('-translate-x-full');
+        overlay.classList.toggle('hidden');
+    }
+
+    function navigate(view) {
+        currentView = view;
+
+        // Cerrar sidebar en móvil al navegar
+        const sidebar = document.getElementById('sidebar');
+        if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+            toggleSidebar();
+        }
+
+        // Actualizar estilos de botones de navegación
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            if (btn.dataset.view === view) {
+                btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 shadow-sm';
+            } else {
+                btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all';
+            }
+        });
+
+        // Actualizar títulos del header
+        const titles = {
+            dashboard: ['Dashboard General', 'Resumen operativo de torneos, plantillas y encuentros deportivos'],
+            jugadores: ['Gestión de Jugadores', 'Directorio oficial de deportistas registrados en el sistema'],
+            equipos: ['Clubes y Equipos', 'Administración de escuadras, categorías y cuerpos técnicos'],
+            plantillas: ['Plantillas y Dorsales', 'Asignación de jugadores a equipos y control de camisetas'],
+            partidos: ['Partidos y Marcadores', 'Calendario oficial, programación de canchas y resultados'],
+            posiciones: ['Catálogo de Posiciones', 'Roles tácticos y posiciones oficiales dentro del terreno de juego']
+        };
+
+        document.getElementById('page-title').textContent = titles[view][0];
+        document.getElementById('page-subtitle').textContent = titles[view][1];
+
+        renderCurrentView();
+    }
+
+    function updateSidebarBadges() {
+        document.getElementById('badge-jugadores').textContent = db.jugadores.length;
+        document.getElementById('badge-equipos').textContent = db.equipos.length;
+        document.getElementById('badge-plantillas').textContent = db.equipoJugadores.length;
+        document.getElementById('badge-partidos').textContent = db.partidos.length;
+        document.getElementById('badge-posiciones').textContent = db.posiciones.length;
+    }
+
+    function updateApiStatusUI() {
+        const dot = document.getElementById('api-status-dot');
+        const text = document.getElementById('api-status-text');
+        const headerBadge = document.getElementById('header-api-badge');
+
+        if (apiConfig.useDemoMode) {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+            text.innerHTML = `Modo Demo Local activo. Listo para conectar a <code class="text-slate-300">${apiConfig.baseUrl}</code>.`;
+            headerBadge.textContent = 'API: Modo Demo Local';
+        } else {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 live-dot';
+            text.innerHTML = `Conectado a REST API: <code class="text-emerald-400 break-all">${apiConfig.baseUrl}</code>`;
+            headerBadge.textContent = 'API: Spring Boot Live';
+        }
+    }
+
+    function renderCurrentView() {
+        const container = document.getElementById('app-content');
+        switch (currentView) {
+            case 'dashboard': renderDashboard(container); break;
+            case 'jugadores': renderJugadores(container); break;
+            case 'equipos': renderEquipos(container); break;
+            case 'plantillas': renderPlantillas(container); break;
+            case 'partidos': renderPartidos(container); break;
+            case 'posiciones': renderPosiciones(container); break;
+        }
+    }
+
+    // Helpers de búsqueda relacional
+    const getPosicionById = (id) => db.posiciones.find(p => p.id === Number(id)) || { codigo: 'N/A', nombre: 'Sin asignar' };
+    const getEquipoById = (id) => db.equipos.find(e => e.id === Number(id)) || { nombre: 'Equipo Desconocido', color: '#64748b', ciudad: '-' };
+    const getJugadorById = (id) => db.jugadores.find(j => j.id === Number(id)) || { nombre: 'Jugador', apellido: 'Eliminado', posicionId: null };
+
+    function formatFechaHora(isoStr) {
+        if (!isoStr) return 'Por definir';
+        const date = new Date(isoStr);
+        return date.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }) +
+            ' • ' + date.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // ============================================================================
+    // 4. VISTA 1: DASHBOARD GENERAL
+    // ============================================================================
+    function renderDashboard(container) {
+        const partidosJugados = db.partidos.filter(p => p.estado === 'FINALIZADO').length;
+        const partidosProgramados = db.partidos.filter(p => p.estado !== 'FINALIZADO').length;
+        const proximosPartidos = db.partidos.slice(0, 4);
+
+        container.innerHTML = `
+                <!-- Banner Deportivo Superior -->
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy-950 via-slate-900 to-emerald-950/60 border border-slate-800 p-6 sm:p-8 shadow-xl">
+                    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-3">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> Temporada Oficial 2026
+                            </span>
+                            <h2 class="font-sport text-3xl sm:text-4xl font-bold text-white tracking-wide">BIENVENIDO A APPFAIRPLAY</h2>
+                            <p class="text-slate-300 text-sm mt-1 max-w-xl">
+                                Plataforma centralizada de gestión deportiva conectada a arquitectura REST Spring Boot. Administra plantillas, dorsales, canchas y marcadores en tiempo real.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="openPartidoModal()" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Programar Partido
+                            </button>
+                            <button onclick="openJugadorModal()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-user-plus text-emerald-400"></i> Nuevo Jugador
+                            </button>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-trophy absolute -right-6 -bottom-8 text-9xl text-emerald-500/5 pointer-events-none"></i>
+                </div>
+
+                <!-- Tarjetas de Métricas KPI -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    <div onclick="navigate('jugadores')" class="cursor-pointer glass-card rounded-2xl p-5 hover:border-emerald-500/40 transition-all group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Jugadores</p>
+                                <p class="font-sport text-4xl font-bold text-white mt-1 group-hover:text-emerald-400 transition-colors">${db.jugadores.length}</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-3 flex items-center gap-1.5">
+                            <span class="text-emerald-400 font-semibold">${db.equipoJugadores.length}</span> asignados a plantillas
+                        </p>
+                    </div>
+
+                    <div onclick="navigate('equipos')" class="cursor-pointer glass-card rounded-2xl p-5 hover:border-blue-500/40 transition-all group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Equipos Registrados</p>
+                                <p class="font-sport text-4xl font-bold text-white mt-1 group-hover:text-blue-400 transition-colors">${db.equipos.length}</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 text-xl">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-3">Clubes activos en competición</p>
+                    </div>
+
+                    <div onclick="navigate('partidos')" class="cursor-pointer glass-card rounded-2xl p-5 hover:border-amber-500/40 transition-all group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Partidos Totales</p>
+                                <p class="font-sport text-4xl font-bold text-white mt-1 group-hover:text-amber-400 transition-colors">${db.partidos.length}</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-xl">
+                                <i class="fa-solid fa-futbol"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-3">
+                            <span class="text-emerald-400 font-semibold">${partidosJugados}</span> jugados • <span class="text-amber-400 font-semibold">${partidosProgramados}</span> pendientes
+                        </p>
+                    </div>
+
+                    <div onclick="navigate('posiciones')" class="cursor-pointer glass-card rounded-2xl p-5 hover:border-purple-500/40 transition-all group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Posiciones Activas</p>
+                                <p class="font-sport text-4xl font-bold text-white mt-1 group-hover:text-purple-400 transition-colors">${db.posiciones.length}</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 text-xl">
+                                <i class="fa-solid fa-chess-board"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-3">Roles tácticos configurados</p>
+                    </div>
+                </div>
+
+                <!-- Grid Inferior: Encuentros Destacados + Actividad Reciente -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Marcadores y Próximos Partidos -->
+                    <div class="lg:col-span-2 glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-5">
+                            <h3 class="font-sport text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+                                <i class="fa-solid fa-fire text-emerald-500"></i> Cartelera de Encuentros
+                            </h3>
+                            <button onclick="navigate('partidos')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300">
+                                Ver todos <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+
+                        <div class="space-y-3">
+                            ${proximosPartidos.length === 0 ? '<p class="text-sm text-slate-400">No hay partidos registrados aún.</p>' : proximosPartidos.map(p => {
+            const local = getEquipoById(p.equipoLocalId);
+            const visita = getEquipoById(p.equipoVisitanteId);
+            const badgeEstado = p.estado === 'EN_JUEGO'
+                ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-400 border border-red-500/30 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-red-500 live-dot"></span>EN VIVO</span>'
+                : p.estado === 'FINALIZADO'
+                    ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-300">FINALIZADO</span>'
+                    : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">PROGRAMADO</span>';
+
+            return `
+                                <div class="bg-navy-900/90 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 hover:border-slate-700 transition-all">
+                                    <div class="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-2/5">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${local.color}"></span>
+                                            <span class="font-semibold text-sm text-white truncate">${local.nombre}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-col items-center justify-center shrink-0">
+                                        ${badgeEstado}
+                                        <div class="font-sport text-2xl font-bold text-white my-1 px-4 py-0.5 rounded-lg bg-slate-800/80 border border-slate-700">
+                                            ${p.estado === 'PROGRAMADO' ? 'VS' : `${p.golesLocal} - ${p.golesVisitante}`}
+                                        </div>
+                                        <span class="text-[11px] text-slate-400"><i class="fa-solid fa-location-dot text-emerald-500 mr-1"></i>${p.cancha}</span>
+                                    </div>
+
+                                    <div class="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-2/5">
+                                        <div class="flex items-center gap-2.5 sm:flex-row-reverse">
+                                            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${visita.color}"></span>
+                                            <span class="font-semibold text-sm text-white truncate">${visita.nombre}</span>
+                                        </div>
+                                    </div>
+                                </div>`;
+        }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Actividad Reciente & Accesos Rápidos -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-sport text-xl font-bold uppercase tracking-wide text-white mb-5 flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-emerald-500"></i> Actividad Reciente
+                            </h3>
+                            <div class="space-y-4">
+                                ${db.actividadReciente.map(act => `
+                                    <div class="flex items-start gap-3 pb-3 border-b border-slate-800/80 last:border-0">
+                                        <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 mt-0.5">
+                                            <i class="fa-solid ${act.icono} ${act.color} text-xs"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs text-slate-200 leading-relaxed">${act.texto}</p>
+                                            <span class="text-[10px] text-slate-500">${act.tiempo}</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-800">
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Accesos Directos</p>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button onclick="navigate('plantillas')" class="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-2 transition-all">
+                                    <i class="fa-solid fa-shirt text-emerald-400"></i> Asignar Dorsal
+                                </button>
+                                <button onclick="openEquipoModal()" class="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-2 transition-all">
+                                    <i class="fa-solid fa-shield text-blue-400"></i> Crear Equipo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+    }
+
+    // ============================================================================
+    // 5. VISTA 2: JUGADORES (TABLA + BÚSQUEDA + FILTRO + CRUD)
+    // ============================================================================
+    let jugadorSearchQuery = '';
+    let jugadorPosFilter = 'ALL';
+
+    function renderJugadores(container) {
+        const filtrados = db.jugadores.filter(j => {
+            const matchTexto = `${j.nombre} ${j.apellido} ${j.documento} ${j.correo}`.toLowerCase().includes(jugadorSearchQuery.toLowerCase());
+            const matchPos = jugadorPosFilter === 'ALL' || Number(j.posicionId) === Number(jugadorPosFilter);
+            return matchTexto && matchPos;
+        });
+
+        container.innerHTML = `
+                <!-- Barra de Herramientas -->
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                        <div class="relative flex-1 max-w-md">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="search-jugador" value="${jugadorSearchQuery}" oninput="handleJugadorSearch(this.value)" placeholder="Buscar por nombre, apellido o documento..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <select onchange="handleJugadorPosFilter(this.value)" class="px-4 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            <option value="ALL">Todas las posiciones</option>
+                            ${db.posiciones.map(pos => `<option value="${pos.id}" ${Number(jugadorPosFilter) === pos.id ? 'selected' : ''}>${pos.codigo} - ${pos.nombre}</option>`).join('')}
+                        </select>
+                    </div>
+                    <button onclick="openJugadorModal()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 shrink-0">
+                        <i class="fa-solid fa-user-plus"></i> Registrar Jugador
+                    </button>
+                </div>
+
+                <!-- Tabla Responsiva de Jugadores -->
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-navy-950/80 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                                    <th class="py-4 px-5">Jugador</th>
+                                    <th class="py-4 px-5">Documento</th>
+                                    <th class="py-4 px-5">Posición Principal</th>
+                                    <th class="py-4 px-5">Equipo Actual</th>
+                                    <th class="py-4 px-5">Edad / Contacto</th>
+                                    <th class="py-4 px-5 text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/70 text-sm">
+                                ${filtrados.length === 0 ? `
+                                    <tr>
+                                        <td colspan="6" class="py-12 text-center text-slate-400">
+                                            <i class="fa-solid fa-user-slash text-3xl mb-2 text-slate-600 block"></i>
+                                            No se encontraron jugadores con los filtros aplicados.
+                                        </td>
+                                    </tr>
+                                ` : filtrados.map(j => {
+            const pos = getPosicionById(j.posicionId);
+            const asignacion = db.equipoJugadores.find(ej => ej.jugadorId === j.id);
+            const equipo = asignacion ? getEquipoById(asignacion.equipoId) : null;
+
+            return `
+                                    <tr class="hover:bg-slate-800/40 transition-colors">
+                                        <td class="py-4 px-5">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 border border-slate-600 flex items-center justify-center font-sport font-bold text-emerald-400 text-base shrink-0">
+                                                    ${j.nombre.charAt(0)}${j.apellido.charAt(0)}
+                                                </div>
+                                                <div>
+                                                    <p class="font-semibold text-white">${j.nombre} ${j.apellido}</p>
+                                                    <p class="text-xs text-slate-400">${j.correo || 'Sin correo'}</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-5 font-mono text-xs text-slate-300">${j.documento}</td>
+                                        <td class="py-4 px-5">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                                <span class="font-bold">${pos.codigo}</span> • ${pos.nombre}
+                                            </span>
+                                        </td>
+                                        <td class="py-4 px-5">
+                                            ${equipo ? `
+                                                <span class="inline-flex items-center gap-2 text-xs font-medium text-slate-200">
+                                                    <span class="w-2.5 h-2.5 rounded-full" style="background:${equipo.color}"></span>
+                                                    ${equipo.nombre} <span class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-400 font-bold">#${asignacion.dorsal}</span>
+                                                </span>
+                                            ` : '<span class="text-xs text-slate-500 italic">Agente libre</span>'}
+                                        </td>
+                                        <td class="py-4 px-5">
+                                            <p class="text-slate-200 text-xs font-medium">${j.edad} años</p>
+                                            <p class="text-slate-400 text-xs">${j.telefono || '-'}</p>
+                                        </td>
+                                        <td class="py-4 px-5 text-right space-x-1.5 whitespace-nowrap">
+                                            <button onclick="openJugadorModal(${j.id})" title="Editar jugador" class="p-2 rounded-lg bg-slate-800 hover:bg-blue-500/20 text-slate-300 hover:text-blue-400 transition-colors">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+                                            <button onclick="deleteJugador(${j.id})" title="Eliminar jugador" class="p-2 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 transition-colors">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>`;
+        }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+    }
+
+    function handleJugadorSearch(val) {
+        jugadorSearchQuery = val;
+        renderCurrentView();
+        const input = document.getElementById('search-jugador');
+        if (input) { input.focus(); input.setSelectionRange(val.length, val.length); }
+    }
+
+    function handleJugadorPosFilter(val) {
+        jugadorPosFilter = val;
+        renderCurrentView();
+    }
+
+    function openJugadorModal(id = null) {
+        const jugador = id ? db.jugadores.find(j => j.id === id) : null;
+        const title = jugador ? 'Editar Jugador' : 'Registrar Nuevo Jugador';
+
+        const html = `
+                <form onsubmit="saveJugador(event, ${id || 'null'})" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Nombre *</label>
+                            <input type="text" name="nombre" required value="${jugador?.nombre || ''}" placeholder="Ej. Mateo" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Apellido *</label>
+                            <input type="text" name="apellido" required value="${jugador?.apellido || ''}" placeholder="Ej. Restrepo" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Documento / ID *</label>
+                            <input type="text" name="documento" required value="${jugador?.documento || ''}" placeholder="1037654321" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Edad *</label>
+                            <input type="number" name="edad" min="12" max="65" required value="${jugador?.edad || 22}" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Posición Principal *</label>
+                        <select name="posicionId" required class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            ${db.posiciones.map(pos => `<option value="${pos.id}" ${jugador?.posicionId === pos.id ? 'selected' : ''}>${pos.codigo} - ${pos.nombre}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Teléfono</label>
+                            <input type="tel" name="telefono" value="${jugador?.telefono || ''}" placeholder="3001234567" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Correo Electrónico</label>
+                            <input type="email" name="correo" value="${jugador?.correo || ''}" placeholder="jugador@fairplay.co" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t border-slate-700">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-medium text-white">Cancelar</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20">
+                            ${jugador ? 'Guardar Cambios' : 'Registrar Jugador'}
+                        </button>
+                    </div>
+                </form>
+            `;
+        openModal(title, html);
+    }
+
+    async function saveJugador(e, id) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = {
+            nombre: fd.get('nombre').trim(),
+            apellido: fd.get('apellido').trim(),
+            documento: fd.get('documento').trim(),
+            edad: Number(fd.get('edad')),
+            posicionId: Number(fd.get('posicionId')),
+            telefono: fd.get('telefono').trim(),
+            correo: fd.get('correo').trim()
+        };
+
+        if (id) {
+            await apiRequest(`/jugadores/${id}`, 'PUT', payload);
+            const idx = db.jugadores.findIndex(j => j.id === id);
+            if (idx !== -1) db.jugadores[idx] = { ...db.jugadores[idx], ...payload };
+            logActivity(`Jugador actualizado: ${payload.nombre} ${payload.apellido}`, 'fa-user-pen', 'text-blue-400');
+            showToast('Jugador actualizado correctamente', 'success');
+        } else {
+            const newId = db.jugadores.length ? Math.max(...db.jugadores.map(j => j.id)) + 1 : 1;
+            await apiRequest('/jugadores', 'POST', payload);
+            db.jugadores.push({ id: newId, ...payload });
+            logActivity(`Nuevo jugador registrado: ${payload.nombre} ${payload.apellido}`, 'fa-user-plus', 'text-emerald-400');
+            showToast('Jugador registrado exitosamente', 'success');
+        }
+
+        saveDb();
+        closeModal();
+        renderCurrentView();
+    }
+
+    async function deleteJugador(id) {
+        const j = getJugadorById(id);
+        await apiRequest(`/jugadores/${id}`, 'DELETE');
+        db.jugadores = db.jugadores.filter(item => item.id !== id);
+        db.equipoJugadores = db.equipoJugadores.filter(ej => ej.jugadorId !== id);
+        logActivity(`Jugador eliminado: ${j.nombre} ${j.apellido}`, 'fa-user-minus', 'text-red-400');
+        saveDb();
+        renderCurrentView();
+        showToast('Jugador eliminado del sistema', 'info');
+    }
+
+    // ============================================================================
+    // 6. VISTA 3: EQUIPOS (CARDS CON ESCUDO PERSONALIZABLE + VER PLANTILLA)
+    // ============================================================================
+    function renderEquipos(container) {
+        container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-card rounded-2xl p-5">
+                    <div>
+                        <h3 class="font-sport text-xl font-bold text-white uppercase">Clubes Inscritos (${db.equipos.length})</h3>
+                        <p class="text-xs text-slate-400">Gestiona la identidad visual, cuerpo técnico y nómina de cada equipo</p>
+                    </div>
+                    <button onclick="openEquipoModal()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Nuevo Equipo
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    ${db.equipos.map(eq => {
+            const countJugadores = db.equipoJugadores.filter(ej => ej.equipoId === eq.id).length;
+            return `
+                        <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between border border-slate-800 hover:border-slate-600 transition-all group">
+                            <div>
+                                <!-- Franja Superior de Color del Club -->
+                                <div class="h-3 w-full" style="background: ${eq.color}"></div>
+                                <div class="p-6">
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg text-white text-2xl shrink-0" style="background: ${eq.color}25; border: 2px solid ${eq.color}">
+                                                <i class="fa-solid fa-shield-halved" style="color: ${eq.color}"></i>
+                                            </div>
+                                            <div>
+                                                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300">${eq.categoria}</span>
+                                                <h4 class="font-sport text-2xl font-bold text-white mt-1 leading-tight">${eq.nombre}</h4>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-1">
+                                            <button onclick="openEquipoModal(${eq.id})" title="Editar equipo" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors">
+                                                <i class="fa-solid fa-pen text-xs"></i>
+                                            </button>
+                                            <button onclick="deleteEquipo(${eq.id})" title="Eliminar equipo" class="p-2 rounded-lg bg-slate-800/80 hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors">
+                                                <i class="fa-solid fa-trash text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-5 pt-4 border-t border-slate-800/80 space-y-2.5 text-xs">
+                                        <div class="flex items-center justify-between text-slate-300">
+                                            <span class="text-slate-400"><i class="fa-solid fa-user-tie w-5 text-emerald-400"></i>Director Técnico:</span>
+                                            <span class="font-semibold text-white">${eq.directorTecnico}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-slate-300">
+                                            <span class="text-slate-400"><i class="fa-solid fa-city w-5 text-blue-400"></i>Ciudad / Sede:</span>
+                                            <span class="font-medium">${eq.ciudad}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-slate-300">
+                                            <span class="text-slate-400"><i class="fa-solid fa-users w-5 text-amber-400"></i>Jugadores Inscritos:</span>
+                                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-bold">${countJugadores} jugadores</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="px-6 py-3.5 bg-navy-950/60 border-t border-slate-800/80">
+                                <button onclick="verPlantillaEquipo(${eq.id})" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-emerald-500 hover:text-navy-950 text-slate-200 font-semibold text-xs transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-shirt"></i> Gestionar Plantilla y Dorsales
+                                </button>
+                            </div>
+                        </div>`;
+        }).join('')}
+                </div>
+            `;
+    }
+
+    function verPlantillaEquipo(equipoId) {
+        selectedEquipoPlantillaId = equipoId;
+        navigate('plantillas');
+    }
+
+    function openEquipoModal(id = null) {
+        const eq = id ? db.equipos.find(e => e.id === id) : null;
+        const title = eq ? 'Editar Equipo' : 'Registrar Nuevo Equipo';
+
+        const html = `
+                <form onsubmit="saveEquipo(event, ${id || 'null'})" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Nombre del Club / Equipo *</label>
+                        <input type="text" name="nombre" required value="${eq?.nombre || ''}" placeholder="Ej. Atlético Laureles FC" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Categoría *</label>
+                            <select name="categoria" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                                <option value="Libre Masculino" ${eq?.categoria === 'Libre Masculino' ? 'selected' : ''}>Libre Masculino</option>
+                                <option value="Libre Femenino" ${eq?.categoria === 'Libre Femenino' ? 'selected' : ''}>Libre Femenino</option>
+                                <option value="Sub-25" ${eq?.categoria === 'Sub-25' ? 'selected' : ''}>Sub-25</option>
+                                <option value="Sub-20" ${eq?.categoria === 'Sub-20' ? 'selected' : ''}>Sub-20</option>
+                                <option value="Veteranos +35" ${eq?.categoria === 'Veteranos +35' ? 'selected' : ''}>Veteranos +35</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Ciudad / Municipio *</label>
+                            <input type="text" name="ciudad" required value="${eq?.ciudad || 'Medellín'}" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Director Técnico *</label>
+                            <input type="text" name="directorTecnico" required value="${eq?.directorTecnico || ''}" placeholder="Nombre del entrenador" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Color Escudo</label>
+                            <input type="color" name="color" value="${eq?.color || '#10b981'}" class="w-full h-10 p-1 rounded-xl bg-navy-900 border border-slate-700 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t border-slate-700">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-medium text-white">Cancelar</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20">
+                            ${eq ? 'Actualizar Equipo' : 'Crear Equipo'}
+                        </button>
+                    </div>
+                </form>
+            `;
+        openModal(title, html);
+    }
+
+    async function saveEquipo(e, id) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = {
+            nombre: fd.get('nombre').trim(),
+            categoria: fd.get('categoria'),
+            ciudad: fd.get('ciudad').trim(),
+            directorTecnico: fd.get('directorTecnico').trim(),
+            color: fd.get('color')
+        };
+
+        if (id) {
+            await apiRequest(`/equipos/${id}`, 'PUT', payload);
+            const idx = db.equipos.findIndex(item => item.id === id);
+            if (idx !== -1) db.equipos[idx] = { ...db.equipos[idx], ...payload };
+            logActivity(`Equipo actualizado: ${payload.nombre}`, 'fa-shield', 'text-blue-400');
+            showToast('Equipo actualizado correctamente', 'success');
+        } else {
+            const newId = db.equipos.length ? Math.max(...db.equipos.map(item => item.id)) + 1 : 1;
+            await apiRequest('/equipos', 'POST', payload);
+            db.equipos.push({ id: newId, ...payload });
+            selectedEquipoPlantillaId = newId;
+            logActivity(`Nuevo equipo inscrito: ${payload.nombre}`, 'fa-shield-halved', 'text-emerald-400');
+            showToast('Equipo creado exitosamente', 'success');
+        }
+
+        saveDb();
+        closeModal();
+        renderCurrentView();
+    }
+
+    async function deleteEquipo(id) {
+        const eq = getEquipoById(id);
+        await apiRequest(`/equipos/${id}`, 'DELETE');
+        db.equipos = db.equipos.filter(item => item.id !== id);
+        db.equipoJugadores = db.equipoJugadores.filter(ej => ej.equipoId !== id);
+        if (selectedEquipoPlantillaId === id) {
+            selectedEquipoPlantillaId = db.equipos[0]?.id || null;
+        }
+        logActivity(`Equipo eliminado: ${eq.nombre}`, 'fa-trash', 'text-red-400');
+        saveDb();
+        renderCurrentView();
+        showToast('Equipo eliminado correctamente', 'info');
+    }
+
+    // ============================================================================
+    // 7. VISTA 4: PLANTILLAS / ASIGNACIÓN (EquipoJugador)
+    // ============================================================================
+    function renderPlantillas(container) {
+        if (db.equipos.length === 0) {
+            container.innerHTML = `<div class="glass-card rounded-2xl p-10 text-center text-slate-400">Primero debes registrar al menos un equipo para gestionar plantillas.</div>`;
+            return;
+        }
+
+        if (!selectedEquipoPlantillaId || !db.equipos.some(e => e.id === Number(selectedEquipoPlantillaId))) {
+            selectedEquipoPlantillaId = db.equipos[0].id;
+        }
+
+        const equipoActivo = getEquipoById(selectedEquipoPlantillaId);
+        const plantillaActual = db.equipoJugadores
+            .filter(ej => ej.equipoId === Number(selectedEquipoPlantillaId))
+            .sort((a, b) => a.dorsal - b.dorsal);
+
+        // Jugadores que aún no están asignados a ningún equipo (agentes libres)
+        const idsAsignados = new Set(db.equipoJugadores.map(ej => ej.jugadorId));
+        const jugadoresDisponibles = db.jugadores.filter(j => !idsAsignados.has(j.id));
+
+        container.innerHTML = `
+                <!-- Selector de Equipo -->
+                <div class="glass-card rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:${equipoActivo.color}25; border:2px solid ${equipoActivo.color}; color:${equipoActivo.color}">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Seleccionar Club / Plantilla</label>
+                            <select onchange="changeEquipoPlantilla(this.value)" class="mt-1 px-4 py-2 rounded-xl bg-navy-900 border border-slate-700 text-base font-bold text-white focus:border-emerald-500 focus:outline-none">
+                                ${db.equipos.map(eq => `<option value="${eq.id}" ${eq.id === Number(selectedEquipoPlantillaId) ? 'selected' : ''}>${eq.nombre} (${eq.categoria})</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-xs text-slate-400 bg-navy-900/90 px-4 py-3 rounded-xl border border-slate-800">
+                        DT: <strong class="text-white">${equipoActivo.directorTecnico}</strong> • Inscritos: <strong class="text-emerald-400">${plantillaActual.length}</strong>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Formulario de Asignación de Jugador + Dorsal -->
+                    <div class="glass-card rounded-2xl p-6 h-fit">
+                        <h3 class="font-sport text-xl font-bold text-white uppercase mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-shirt text-emerald-500"></i> Fichar / Asignar Dorsal
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-5">Asigna un jugador disponible a la plantilla oficial de <strong class="text-slate-200">${equipoActivo.nombre}</strong>.</p>
+
+                        ${jugadoresDisponibles.length === 0 ? `
+                            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Todos los jugadores registrados ya tienen equipo asignado. Registra un nuevo jugador para ficharlo.
+                                <button onclick="openJugadorModal()" class="mt-3 w-full py-2 rounded-lg bg-amber-500 text-navy-950 font-bold">Registrar Jugador</button>
+                            </div>
+                        ` : `
+                            <form onsubmit="asignarJugadorEquipo(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Jugador Disponible *</label>
+                                    <select name="jugadorId" required class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                                        ${jugadoresDisponibles.map(j => {
+            const pos = getPosicionById(j.posicionId);
+            return `<option value="${j.id}">${j.nombre} ${j.apellido} (${pos.codigo})</option>`;
+        }).join('')}
+                                    </select>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Dorsal (#) *</label>
+                                        <input type="number" name="dorsal" min="1" max="99" required placeholder="10" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white font-sport font-bold text-lg focus:border-emerald-500 focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Rol en Equipo</label>
+                                        <select name="rol" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                                            <option value="Titular">Titular</option>
+                                            <option value="Capitán">Capitán</option>
+                                            <option value="Suplente">Suplente</option>
+                                            <option value="Juvenil">Juvenil</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-check"></i> Confirmar Asignación
+                                </button>
+                            </form>
+                        `}
+                    </div>
+
+                    <!-- Lista de Jugadores en la Plantilla -->
+                    <div class="lg:col-span-2 glass-card rounded-2xl p-6">
+                        <h3 class="font-sport text-xl font-bold text-white uppercase mb-4">Nómina Oficial Inscrita</h3>
+
+                        ${plantillaActual.length === 0 ? `
+                            <div class="py-12 text-center text-slate-400 border border-dashed border-slate-700 rounded-xl">
+                                <i class="fa-solid fa-shirt text-4xl text-slate-600 mb-2 block"></i>
+                                Este equipo aún no tiene jugadores inscritos en su plantilla.
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                ${plantillaActual.map(item => {
+            const jug = getJugadorById(item.jugadorId);
+            const pos = getPosicionById(jug.posicionId);
+            return `
+                                    <div class="bg-navy-900/90 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3 hover:border-slate-700 transition-all">
+                                        <div class="flex items-center gap-3.5">
+                                            <!-- Camiseta / Dorsal -->
+                                            <div class="w-12 h-12 rounded-xl flex flex-col items-center justify-center font-sport font-bold text-white shadow-md shrink-0" style="background: ${equipoActivo.color}; color: #070b14">
+                                                <span class="text-[9px] uppercase leading-none opacity-80">Dorsal</span>
+                                                <span class="text-2xl leading-none">${item.dorsal}</span>
+                                            </div>
+                                            <div>
+                                                <p class="font-semibold text-sm text-white">${jug.nombre} ${jug.apellido}</p>
+                                                <div class="flex items-center gap-2 mt-1">
+                                                    <span class="text-[11px] font-bold text-emerald-400">${pos.codigo}</span>
+                                                    <span class="text-slate-600">•</span>
+                                                    <span class="text-[11px] text-slate-400">${item.rol}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button onclick="removeJugadorEquipo(${item.id})" title="Dar de baja del equipo" class="p-2 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors">
+                                            <i class="fa-solid fa-user-xmark"></i>
+                                        </button>
+                                    </div>`;
+        }).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+    }
+
+    function changeEquipoPlantilla(equipoId) {
+        selectedEquipoPlantillaId = Number(equipoId);
+        renderCurrentView();
+    }
+
+    async function asignarJugadorEquipo(e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const equipoId = Number(selectedEquipoPlantillaId);
+        const jugadorId = Number(fd.get('jugadorId'));
+        const dorsal = Number(fd.get('dorsal'));
+        const rol = fd.get('rol');
+
+        // Validar dorsal duplicado en el mismo equipo
+        const dorsalOcupado = db.equipoJugadores.some(ej => ej.equipoId === equipoId && ej.dorsal === dorsal);
+        if (dorsalOcupado) {
+            showToast(`El dorsal #${dorsal} ya está asignado a otro jugador en este equipo.`, 'error');
+            return;
+        }
+
+        const payload = { equipoId, jugadorId, dorsal, rol };
+        await apiRequest('/equipo-jugadores', 'POST', payload);
+
+        const newId = db.equipoJugadores.length ? Math.max(...db.equipoJugadores.map(i => i.id)) + 1 : 1;
+        db.equipoJugadores.push({ id: newId, ...payload });
+
+        const jug = getJugadorById(jugadorId);
+        const eq = getEquipoById(equipoId);
+        logActivity(`${jug.nombre} ${jug.apellido} fichado por ${eq.nombre} (#${dorsal})`, 'fa-shirt', 'text-emerald-400');
+
+        saveDb();
+        renderCurrentView();
+        showToast(`Jugador asignado con el dorsal #${dorsal}`, 'success');
+    }
+
+    async function removeJugadorEquipo(asignacionId) {
+        const item = db.equipoJugadores.find(ej => ej.id === asignacionId);
+        await apiRequest(`/equipo-jugadores/${asignacionId}`, 'DELETE');
+        db.equipoJugadores = db.equipoJugadores.filter(ej => ej.id !== asignacionId);
+        if (item) {
+            const jug = getJugadorById(item.jugadorId);
+            logActivity(`${jug.nombre} ${jug.apellido} liberado de plantilla`, 'fa-user-minus', 'text-amber-400');
+        }
+        saveDb();
+        renderCurrentView();
+        showToast('Jugador desvinculado de la plantilla', 'info');
+    }
+
+    // ============================================================================
+    // 8. VISTA 5: PARTIDOS Y MARCADORES (Partido)
+    // ============================================================================
+    let partidoEstadoFilter = 'ALL';
+
+    function renderPartidos(container) {
+        const partidosFiltrados = db.partidos.filter(p => partidoEstadoFilter === 'ALL' || p.estado === partidoEstadoFilter);
+
+        container.innerHTML = `
+                <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterPartidos('ALL')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${partidoEstadoFilter === 'ALL' ? 'bg-emerald-500 text-navy-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">Todos (${db.partidos.length})</button>
+                        <button onclick="filterPartidos('PROGRAMADO')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${partidoEstadoFilter === 'PROGRAMADO' ? 'bg-emerald-500 text-navy-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">Programados</button>
+                        <button onclick="filterPartidos('EN_JUEGO')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${partidoEstadoFilter === 'EN_JUEGO' ? 'bg-emerald-500 text-navy-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">En Juego</button>
+                        <button onclick="filterPartidos('FINALIZADO')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${partidoEstadoFilter === 'FINALIZADO' ? 'bg-emerald-500 text-navy-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">Finalizados</button>
+                    </div>
+                    <button onclick="openPartidoModal()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-calendar-plus"></i> Programar Partido
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    ${partidosFiltrados.length === 0 ? `
+                        <div class="lg:col-span-2 glass-card rounded-2xl p-12 text-center text-slate-400">
+                            No hay encuentros deportivos en esta categoría.
+                        </div>
+                    ` : partidosFiltrados.map(p => {
+            const local = getEquipoById(p.equipoLocalId);
+            const visita = getEquipoById(p.equipoVisitanteId);
+
+            let estadoPill = '';
+            if (p.estado === 'EN_JUEGO') {
+                estadoPill = `<span class="px-3 py-1 rounded-full text-[11px] font-bold bg-red-500/20 text-red-400 border border-red-500/30 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>EN JUEGO</span>`;
+            } else if (p.estado === 'FINALIZADO') {
+                estadoPill = `<span class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">FINALIZADO</span>`;
+            } else {
+                estadoPill = `<span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">PROGRAMADO</span>`;
+            }
+
+            return `
+                        <div class="glass-card rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between gap-5">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span><i class="fa-regular fa-clock text-emerald-400 mr-1.5"></i>${formatFechaHora(p.fechaHora)}</span>
+                                ${estadoPill}
+                            </div>
+
+                            <!-- Enfrentamiento Central -->
+                            <div class="flex items-center justify-between gap-2 my-2">
+                                <!-- Local -->
+                                <div class="flex-1 flex flex-col items-center text-center">
+                                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-2 shadow-md" style="background:${local.color}20; border:2px solid ${local.color}; color:${local.color}">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </div>
+                                    <p class="font-bold text-sm text-white line-clamp-1">${local.nombre}</p>
+                                    <span class="text-[10px] uppercase tracking-wider text-slate-500 mt-0.5">Local</span>
+                                </div>
+
+                                <!-- Marcador -->
+                                <div class="px-4 py-2 rounded-2xl bg-navy-950 border border-slate-800 flex items-center gap-3">
+                                    <span class="font-sport text-4xl font-bold ${p.estado === 'PROGRAMADO' ? 'text-slate-600' : 'text-white'}">${p.estado === 'PROGRAMADO' ? '-' : p.golesLocal}</span>
+                                    <span class="text-slate-600 font-bold">:</span>
+                                    <span class="font-sport text-4xl font-bold ${p.estado === 'PROGRAMADO' ? 'text-slate-600' : 'text-white'}">${p.estado === 'PROGRAMADO' ? '-' : p.golesVisitante}</span>
+                                </div>
+
+                                <!-- Visitante -->
+                                <div class="flex-1 flex flex-col items-center text-center">
+                                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-2 shadow-md" style="background:${visita.color}20; border:2px solid ${visita.color}; color:${visita.color}">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </div>
+                                    <p class="font-bold text-sm text-white line-clamp-1">${visita.nombre}</p>
+                                    <span class="text-[10px] uppercase tracking-wider text-slate-500 mt-0.5">Visitante</span>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-3">
+                                <span class="text-xs text-slate-400 truncate"><i class="fa-solid fa-location-dot text-emerald-500 mr-1.5"></i>${p.cancha}</span>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button onclick="openMarcadorModal(${p.id})" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-navy-950 border border-emerald-500/30 text-xs font-bold transition-all">
+                                        <i class="fa-solid fa-scoreboard mr-1"></i> Marcador
+                                    </button>
+                                    <button onclick="deletePartido(${p.id})" title="Eliminar partido" class="p-2 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>`;
+        }).join('')}
+                </div>
+            `;
+    }
+
+    function filterPartidos(estado) {
+        partidoEstadoFilter = estado;
+        renderCurrentView();
+    }
+
+    function openPartidoModal() {
+        if (db.equipos.length < 2) {
+            showToast('Necesitas al menos 2 equipos registrados para programar un partido.', 'warning');
+            return;
+        }
+
+        const html = `
+                <form onsubmit="savePartido(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Equipo Local *</label>
+                            <select name="equipoLocalId" required class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                                ${db.equipos.map(eq => `<option value="${eq.id}">${eq.nombre}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Equipo Visitante *</label>
+                            <select name="equipoVisitanteId" required class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                                ${db.equipos.map((eq, i) => `<option value="${eq.id}" ${i === 1 ? 'selected' : ''}>${eq.nombre}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Fecha y Hora *</label>
+                            <input type="datetime-local" name="fechaHora" required value="2026-12-10T19:00" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Estado Inicial</label>
+                            <select name="estado" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                                <option value="PROGRAMADO">Programado</option>
+                                <option value="EN_JUEGO">En Juego (En Vivo)</option>
+                                <option value="FINALIZADO">Finalizado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Cancha / Estadio *</label>
+                        <input type="text" name="cancha" required placeholder="Ej. Cancha Sintética Marte #1" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t border-slate-700">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-medium text-white">Cancelar</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20">Programar Encuentro</button>
+                    </div>
+                </form>
+            `;
+        openModal('Programar Nuevo Partido', html);
+    }
+
+    async function savePartido(e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const equipoLocalId = Number(fd.get('equipoLocalId'));
+        const equipoVisitanteId = Number(fd.get('equipoVisitanteId'));
+
+        if (equipoLocalId === equipoVisitanteId) {
+            showToast('El equipo local y el visitante no pueden ser el mismo club.', 'error');
+            return;
+        }
+
+        const payload = {
+            equipoLocalId,
+            equipoVisitanteId,
+            fechaHora: fd.get('fechaHora'),
+            cancha: fd.get('cancha').trim(),
+            golesLocal: 0,
+            golesVisitante: 0,
+            estado: fd.get('estado')
+        };
+
+        await apiRequest('/partidos', 'POST', payload);
+        const newId = db.partidos.length ? Math.max(...db.partidos.map(p => p.id)) + 1 : 1;
+        db.partidos.unshift({ id: newId, ...payload });
+
+        const local = getEquipoById(equipoLocalId);
+        const visita = getEquipoById(equipoVisitanteId);
+        logActivity(`Partido programado: ${local.nombre} vs ${visita.nombre}`, 'fa-calendar-plus', 'text-emerald-400');
+
+        saveDb();
+        closeModal();
+        renderCurrentView();
+        showToast('Partido programado exitosamente', 'success');
+    }
+
+    function openMarcadorModal(partidoId) {
+        const p = db.partidos.find(item => item.id === partidoId);
+        if (!p) return;
+        const local = getEquipoById(p.equipoLocalId);
+        const visita = getEquipoById(p.equipoVisitanteId);
+
+        const html = `
+                <form onsubmit="updateMarcador(event, ${p.id})" class="space-y-5">
+                    <div class="bg-navy-900 rounded-2xl p-5 border border-slate-800 flex items-center justify-between gap-4">
+                        <div class="flex-1 text-center">
+                            <span class="w-4 h-4 rounded-full inline-block mb-1" style="background:${local.color}"></span>
+                            <p class="font-bold text-sm text-white mb-2">${local.nombre}</p>
+                            <input type="number" name="golesLocal" min="0" max="99" value="${p.golesLocal}" class="w-20 text-center font-sport text-3xl font-bold py-2 rounded-xl bg-navy-950 border border-slate-700 text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+
+                        <span class="font-sport text-2xl font-bold text-slate-500">VS</span>
+
+                        <div class="flex-1 text-center">
+                            <span class="w-4 h-4 rounded-full inline-block mb-1" style="background:${visita.color}"></span>
+                            <p class="font-bold text-sm text-white mb-2">${visita.nombre}</p>
+                            <input type="number" name="golesVisitante" min="0" max="99" value="${p.golesVisitante}" class="w-20 text-center font-sport text-3xl font-bold py-2 rounded-xl bg-navy-950 border border-slate-700 text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Estado del Encuentro</label>
+                        <select name="estado" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            <option value="PROGRAMADO" ${p.estado === 'PROGRAMADO' ? 'selected' : ''}>Programado</option>
+                            <option value="EN_JUEGO" ${p.estado === 'EN_JUEGO' ? 'selected' : ''}>En Juego (En Vivo)</option>
+                            <option value="FINALIZADO" ${p.estado === 'FINALIZADO' ? 'selected' : ''}>Finalizado</option>
+                        </select>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t border-slate-700">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-medium text-white">Cancelar</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20">Actualizar Resultado</button>
+                    </div>
+                </form>
+            `;
+        openModal('Actualizar Marcador Oficial', html);
+    }
+
+    async function updateMarcador(e, id) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const idx = db.partidos.findIndex(p => p.id === id);
+        if (idx === -1) return;
+
+        const updated = {
+            ...db.partidos[idx],
+            golesLocal: Number(fd.get('golesLocal')),
+            golesVisitante: Number(fd.get('golesVisitante')),
+            estado: fd.get('estado')
+        };
+
+        await apiRequest(`/partidos/${id}`, 'PUT', updated);
+        db.partidos[idx] = updated;
+
+        const local = getEquipoById(updated.equipoLocalId);
+        const visita = getEquipoById(updated.equipoVisitanteId);
+        logActivity(`Marcador actualizado: ${local.nombre} ${updated.golesLocal} - ${updated.golesVisitante} ${visita.nombre}`, 'fa-futbol', 'text-emerald-400');
+
+        saveDb();
+        closeModal();
+        renderCurrentView();
+        showToast('Marcador y estado actualizados', 'success');
+    }
+
+    async function deletePartido(id) {
+        await apiRequest(`/partidos/${id}`, 'DELETE');
+        db.partidos = db.partidos.filter(p => p.id !== id);
+        saveDb();
+        renderCurrentView();
+        showToast('Partido eliminado del calendario', 'info');
+    }
+
+    // ============================================================================
+    // 9. VISTA 6: POSICIONES (Posicion)
+    // ============================================================================
+    function renderPosiciones(container) {
+        container.innerHTML = `
+                <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-sport text-xl font-bold text-white uppercase">Catálogo de Posiciones en el Campo</h3>
+                        <p class="text-xs text-slate-400">Define las demarcaciones tácticas disponibles para asignar a los jugadores</p>
+                    </div>
+                    <button onclick="openPosicionModal()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Nueva Posición
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    ${db.posiciones.map(pos => {
+            const totalJugadores = db.jugadores.filter(j => Number(j.posicionId) === pos.id).length;
+            return `
+                        <div class="glass-card rounded-2xl p-5 border border-slate-800 hover:border-emerald-500/40 transition-all flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="font-sport text-lg font-bold px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                        ${pos.codigo}
+                                    </span>
+                                    <div class="flex gap-1">
+                                        <button onclick="openPosicionModal(${pos.id})" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors">
+                                            <i class="fa-solid fa-pen text-xs"></i>
+                                        </button>
+                                        <button onclick="deletePosicion(${pos.id})" class="p-2 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 transition-colors">
+                                            <i class="fa-solid fa-trash text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <h4 class="font-bold text-base text-white">${pos.nombre}</h4>
+                                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${pos.descripcion || 'Sin descripción táctica.'}</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                                <span class="text-slate-500">Jugadores en esta posición:</span>
+                                <span class="font-bold text-slate-200">${totalJugadores}</span>
+                            </div>
+                        </div>`;
+        }).join('')}
+                </div>
+            `;
+    }
+
+    function openPosicionModal(id = null) {
+        const pos = id ? db.posiciones.find(p => p.id === id) : null;
+        const title = pos ? 'Editar Posición' : 'Nueva Posición Táctica';
+
+        const html = `
+                <form onsubmit="savePosicion(event, ${id || 'null'})" class="space-y-4">
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Código *</label>
+                            <input type="text" name="codigo" maxlength="4" required value="${pos?.codigo || ''}" placeholder="Ej. EXT" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white uppercase font-bold focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Nombre de Posición *</label>
+                            <input type="text" name="nombre" required value="${pos?.nombre || ''}" placeholder="Ej. Extremo Derecho" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Descripción Táctica</label>
+                        <textarea name="descripcion" rows="3" placeholder="Funciones principales en el terreno de juego..." class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm text-white focus:border-emerald-500 focus:outline-none">${pos?.descripcion || ''}</textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t border-slate-700">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-medium text-white">Cancelar</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20">
+                            ${pos ? 'Guardar Cambios' : 'Crear Posición'}
+                        </button>
+                    </div>
+                </form>
+            `;
+        openModal(title, html);
+    }
+
+    async function savePosicion(e, id) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = {
+            codigo: fd.get('codigo').trim().toUpperCase(),
+            nombre: fd.get('nombre').trim(),
+            descripcion: fd.get('descripcion').trim()
+        };
+
+        if (id) {
+            await apiRequest(`/posiciones/${id}`, 'PUT', payload);
+            const idx = db.posiciones.findIndex(p => p.id === id);
+            if (idx !== -1) db.posiciones[idx] = { ...db.posiciones[idx], ...payload };
+            showToast('Posición actualizada correctamente', 'success');
+        } else {
+            const newId = db.posiciones.length ? Math.max(...db.posiciones.map(p => p.id)) + 1 : 1;
+            await apiRequest('/posiciones', 'POST', payload);
+            db.posiciones.push({ id: newId, ...payload });
+            showToast('Nueva posición creada', 'success');
+        }
+
+        saveDb();
+        closeModal();
+        renderCurrentView();
+    }
+
+    async function deletePosicion(id) {
+        const enUso = db.jugadores.some(j => Number(j.posicionId) === id);
+        if (enUso) {
+            showToast('No se puede eliminar esta posición porque hay jugadores asignados a ella.', 'error');
+            return;
+        }
+        await apiRequest(`/posiciones/${id}`, 'DELETE');
+        db.posiciones = db.posiciones.filter(p => p.id !== id);
+        saveDb();
+        renderCurrentView();
+        showToast('Posición eliminada', 'info');
+    }
+
+    // ============================================================================
+    // 10. CONFIGURACIÓN DE CONEXIÓN SPRING BOOT + MODALES + TOASTS
+    // ============================================================================
+    function openApiConfigModal() {
+        const html = `
+                <form onsubmit="saveApiConfig(event)" class="space-y-4">
+                    <div class="p-3.5 rounded-xl bg-navy-900 border border-slate-700/80 text-xs text-slate-300 space-y-1.5">
+                        <p class="font-semibold text-emerald-400"><i class="fa-solid fa-code-branch mr-1.5"></i>Endpoints REST Esperados (Spring Boot):</p>
+                        <p class="font-mono text-[11px] text-slate-400">GET/POST/PUT/DELETE → /jugadores, /equipos, /posiciones, /equipo-jugadores, /partidos</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">URL Base del Backend</label>
+                        <input type="url" name="baseUrl" required value="${apiConfig.baseUrl}" placeholder="http://localhost:8080/api" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-sm font-mono text-white focus:border-emerald-500 focus:outline-none">
+                    </div>
+
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-navy-900 border border-slate-700">
+                        <div>
+                            <p class="text-sm font-semibold text-white">Modo Demostración Local</p>
+                            <p class="text-xs text-slate-400">Desactiva para enviar peticiones fetch() reales a Java</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="useDemoMode" ${apiConfig.useDemoMode ? 'checked' : ''} class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t border-slate-700">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-medium text-white">Cerrar</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-bold text-sm shadow-lg shadow-emerald-500/20">Guardar Configuración</button>
+                    </div>
+                </form>
+            `;
+        openModal('Configuración de API Spring Boot', html);
+    }
+
+    async function saveApiConfig(e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        apiConfig = {
+            baseUrl: fd.get('baseUrl').replace(/\/$/, ''),
+            useDemoMode: fd.get('useDemoMode') === 'on'
+        };
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(apiConfig));
+        updateApiStatusUI();
+        closeModal();
+
+        if (!apiConfig.useDemoMode) {
+            showToast('Intentando sincronizar con ' + apiConfig.baseUrl + '...', 'info');
+            await syncFromSpringBoot();
+        } else {
+            showToast('Modo Demo Local activado', 'success');
+        }
+    }
+
+    function confirmResetDemo() {
+        const html = `
+                <div class="space-y-4">
+                    <p class="text-sm text-slate-300">¿Deseas restaurar la base de datos local con los jugadores, equipos, plantillas y partidos de demostración iniciales?</p>
+                    <div class="flex justify-end gap-3 pt-3">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-700 text-sm text-white">Cancelar</button>
+                        <button onclick="executeResetDemo()" class="px-4 py-2 rounded-xl bg-emerald-500 text-navy-950 font-bold text-sm">Restaurar Datos</button>
+                    </div>
+                </div>
+            `;
+        openModal('Restaurar Datos Demo', html);
+    }
+
+    function executeResetDemo() {
+        db = structuredClone(initialSeedData);
+        selectedEquipoPlantillaId = db.equipos[0].id;
+        saveDb();
+        closeModal();
+        renderCurrentView();
+        showToast('Datos de demostración restaurados correctamente', 'success');
+    }
+
+    function openModal(title, bodyHtml) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+
+        const styles = {
+            success: { bg: 'bg-navy-950 border-emerald-500/50', icon: 'fa-circle-check text-emerald-400' },
+            error: { bg: 'bg-navy-950 border-red-500/50', icon: 'fa-circle-exclamation text-red-400' },
+            warning: { bg: 'bg-navy-950 border-amber-500/50', icon: 'fa-triangle-exclamation text-amber-400' },
+            info: { bg: 'bg-navy-950 border-blue-500/50', icon: 'fa-circle-info text-blue-400' }
+        };
+        const st = styles[type] || styles.success;
+        toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl border shadow-2xl ${st.bg} text-white text-xs font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
+        toast.innerHTML = `
+                <i class="fa-solid ${st.icon} text-base shrink-0"></i>
+                <span class="flex-1 leading-snug">${message}</span>
+            `;
+
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+            toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-2');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+        updateSidebarBadges();
+        updateApiStatusUI();
+        navigate('dashboard');
+    });
+</script>
+</body>
+</html>

@@ -1,60 +1,67 @@
 package edu.itm.FairPlay.controllers;
 
+import edu.itm.FairPlay.models.Jugador;
+import edu.itm.FairPlay.services.JugadorService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import edu.itm.FairPlay.models.Jugador;
-import edu.itm.FairPlay.repositories.JugadorRepository;
+
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/jugadores")
+@RequestMapping("/jugadores")
+@Tag(name = "Jugadores", description = "CRUD de jugadores de FairPlay")
 public class JugadorController {
 
-    private final JugadorRepository repositorio;
+    private final JugadorService jugadorService;
 
-    public JugadorController(JugadorRepository repositorio) {
-        this.repositorio = repositorio;
+    public JugadorController(JugadorService jugadorService) {
+        this.jugadorService = jugadorService;
     }
 
-/*este metodo nos sirve para crear los jugadores y llevarlos a la base de datos*/
+    @Operation(summary = "Listar todos los jugadores")
+    @ApiResponse(responseCode = "200", description = "Lista de jugadores")
+    @GetMapping
+    public ResponseEntity<List<Jugador>> listarTodos() {
+        return new ResponseEntity<>(jugadorService.listarJugadores(), HttpStatus.OK);
+    }
+
+    @Operation(summary = "Buscar un jugador por ID")
+    @ApiResponse(responseCode = "200", description = "Jugador encontrado")
+    @ApiResponse(responseCode = "404", description = "Jugador no encontrado")
+    @GetMapping("/{id}")
+    public ResponseEntity<Jugador> buscarPorId(@PathVariable Integer id) {
+        return new ResponseEntity<>(jugadorService.buscarPorId(id), HttpStatus.OK);
+    }
+
+    @Operation(summary = "Registrar un jugador nuevo")
+    @ApiResponse(responseCode = "201", description = "Jugador creado")
+    @ApiResponse(responseCode = "400", description = "Datos inválidos")
     @PostMapping
-    public ResponseEntity<String> crearJugador(@RequestBody Jugador jugador) {
-        try {
-            repositorio.registrarJugador(jugador);
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body("¡Listo! El jugador fue guardado correctamente en la base de datos de FairPlay.");
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Rayos, hubo un error al guardar: " + e.getMessage());
-        }
+    public ResponseEntity<Jugador> registrarJugador(@Valid @RequestBody Jugador nuevoJugador) {
+        return new ResponseEntity<>(jugadorService.registrarJugador(nuevoJugador), HttpStatus.CREATED);
     }
 
-/*este metodo nos sirve para saber que cuantos usuarios hay guardados en la base de datos creada*/
-    @GetMapping // <-- Agregado para habilitar la consulta HTTP
-    public List<Jugador> obtenerTodosLosJugadores() {
-        try {
-            return repositorio.listarJugadores();
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-  /*este metodo nos ayuda a actualizar la informacion que sea necesaria de un jugador almacenador*/
+    @Operation(summary = "Actualizar un jugador existente")
+    @ApiResponse(responseCode = "200", description = "Jugador actualizado")
+    @ApiResponse(responseCode = "400", description = "Datos inválidos")
+    @ApiResponse(responseCode = "404", description = "Jugador no encontrado")
     @PutMapping("/{id}")
-    public ResponseEntity<String> actualizarJugador(@PathVariable Integer id, @RequestBody Jugador jugador) {
-        try {
-            // Asignamos el ID que viene en la URL al objeto
-            jugador.setIdJugador(id);
+    public ResponseEntity<Jugador> actualizarJugador(@PathVariable Integer id,
+                                                     @Valid @RequestBody Jugador jugadorActualizado) {
+        return new ResponseEntity<>(jugadorService.actualizarJugador(id, jugadorActualizado), HttpStatus.OK);
+    }
 
-            // Llamamos al repositorio que creamos
-            repositorio.actualizarJugador(jugador);
-
-            return ResponseEntity.ok("¡El jugador con ID " + id + " fue actualizado exitosamente en FairPlay!");
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Rayos, hubo un error al actualizar: " + e.getMessage());
-        }
+    @Operation(summary = "Eliminar un jugador")
+    @ApiResponse(responseCode = "200", description = "Jugador eliminado")
+    @ApiResponse(responseCode = "404", description = "Jugador no encontrado")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> eliminarJugador(@PathVariable Integer id) {
+        jugadorService.eliminarJugador(id);
+        return new ResponseEntity<>("Jugador eliminado correctamente.", HttpStatus.OK);
     }
 }
-

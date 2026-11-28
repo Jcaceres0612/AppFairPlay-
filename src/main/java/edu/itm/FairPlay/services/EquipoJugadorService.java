@@ -1,67 +1,145 @@
 package edu.itm.FairPlay.services;
 
+import edu.itm.FairPlay.dto.EquipoJugadorDto;
+
 import edu.itm.FairPlay.exceptions.RecursoNoEncontradoException;
+
 import edu.itm.FairPlay.models.Equipo;
+
 import edu.itm.FairPlay.models.EquipoJugador;
+
+import edu.itm.FairPlay.models.EquipoJugadorId;
+
+import edu.itm.FairPlay.models.Jugador;
+
 import edu.itm.FairPlay.repositories.EquipoJugadorRepository;
-import edu.itm.FairPlay.repositories.EquipoRepository;
+
 import edu.itm.FairPlay.repositories.JugadorJpaRepository;
+
+import jakarta.persistence.EntityManager;
+
 import org.springframework.stereotype.Service;
+
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+
 public class EquipoJugadorService implements IEquipoJugadorService {
 
-    private final EquipoJugadorRepository equipoJugadorRepo;
-    private final EquipoRepository equipoRepo;
-    private final JugadorJpaRepository jugadorRepo;
+    private final EquipoJugadorRepository equipoJugadorRepository;
 
-    public EquipoJugadorService(EquipoJugadorRepository equipoJugadorRepo,
-                                EquipoRepository equipoRepo,
-                                JugadorJpaRepository jugadorRepo) {
-        this.equipoJugadorRepo = equipoJugadorRepo;
-        this.equipoRepo = equipoRepo;
-        this.jugadorRepo = jugadorRepo;
+    private final JugadorJpaRepository jugadorRepository;
+
+    private final EntityManager entityManager;
+
+    public EquipoJugadorService(
+
+            EquipoJugadorRepository equipoJugadorRepository,
+
+            JugadorJpaRepository jugadorRepository,
+
+            EntityManager entityManager) {
+
+        this.equipoJugadorRepository = equipoJugadorRepository;
+
+        this.jugadorRepository = jugadorRepository;
+
+        this.entityManager = entityManager;
+
     }
 
     @Override
-    public void asociarJugadorAEquipo(EquipoJugador equipoJugador) throws Exception {
 
-        // 1. Validar que los IDs no vengan nulos
-        if (equipoJugador.getIdJugador() == null || equipoJugador.getIdEquipo() == null) {
-            throw new IllegalArgumentException("Error: El ID del jugador y del equipo son obligatorios.");
+    @Transactional(readOnly = true)
+
+    public List<EquipoJugadorDto> listarEquiposJugadores() {
+
+        return equipoJugadorRepository.findAll().stream()
+
+                .map(asociacion -> new EquipoJugadorDto(
+
+                        asociacion.getId().getIdEquipo(),
+
+                        asociacion.getId().getIdJugador()))
+
+                .toList();
+
+    }
+
+    @Override
+
+    @Transactional
+
+    public void asociarJugadorAEquipo(EquipoJugadorDto dto) {
+
+        if (dto.equipoId() == null || dto.jugadorId() == null
+
+                || dto.equipoId() <= 0 || dto.jugadorId() <= 0) {
+
+            throw new IllegalArgumentException(
+
+                    "Los IDs del equipo y del jugador deben ser positivos.");
+
         }
 
-        // 2. Validar que los IDs sean positivos
-        if (equipoJugador.getIdJugador() <= 0 || equipoJugador.getIdEquipo() <= 0) {
-            throw new IllegalArgumentException("Error: Los IDs deben ser números positivos mayores a cero.");
-        }
+        Equipo equipo = entityManager.find(Equipo.class, dto.equipoId());
 
-        // 3. Validar que el jugador exista
-        if (!jugadorRepo.existsById(equipoJugador.getIdJugador())) {
+        if (equipo == null) {
+
             throw new RecursoNoEncontradoException(
-                    "No se puede asociar: El jugador con ID " + equipoJugador.getIdJugador() + " no existe.");
+
+                    "No existe el equipo con ID " + dto.equipoId());
+
         }
 
-        // 4. Validar que el equipo exista
-        Equipo equipoEncontrado = equipoRepo.buscarPorId(equipoJugador.getIdEquipo());
-        if (equipoEncontrado == null) {
+        Jugador jugador = jugadorRepository.findById(dto.jugadorId())
+
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+
+                        "No existe el jugador con ID " + dto.jugadorId()));
+
+        EquipoJugadorId id = new EquipoJugadorId(dto.equipoId(), dto.jugadorId());
+
+        if (equipoJugadorRepository.existsById(id)) {
+
+            throw new IllegalArgumentException(
+
+                    "El jugador ya está asociado a ese equipo.");
+
+        }
+
+        EquipoJugador asociacion = new EquipoJugador();
+
+        asociacion.setId(id);
+
+        asociacion.setEquipo(equipo);
+
+        asociacion.setJugador(jugador);
+
+        equipoJugadorRepository.save(asociacion);
+
+    }
+
+    @Override
+
+    @Transactional
+
+    public void desasociarJugadorDeEquipo(Integer equipoId, Integer jugadorId) {
+
+        EquipoJugadorId id = new EquipoJugadorId(equipoId, jugadorId);
+
+        if (!equipoJugadorRepository.existsById(id)) {
+
             throw new RecursoNoEncontradoException(
-                    "No se puede asociar: El equipo con ID " + equipoJugador.getIdEquipo() + " no existe.");
+
+                    "No existe esa asociación equipo-jugador.");
+
         }
 
-        // Si pasa todas las validaciones, guardamos
-        equipoJugadorRepo.registrarEquipoJugador(equipoJugador);
+        equipoJugadorRepository.deleteById(id);
+
     }
 
-    @Override
-    public List<EquipoJugador> listarEquiposJugadores() throws Exception {
-        return equipoJugadorRepo.listarEquipoJugadores();
-    }
-
-    @Override
-    public void desasociarJugadorDeEquipo(Integer id) throws Exception {
-        // Lógica futura
-    }
 }

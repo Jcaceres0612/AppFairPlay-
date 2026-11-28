@@ -1,10 +1,15 @@
 package edu.itm.FairPlay.services;
 
-import edu.itm.FairPlay.models.EquipoJugador;
+import edu.itm.FairPlay.dto.EquipoJugadorDto;
+
 import java.util.List;
 
 public interface IEquipoJugadorService {
-    void asociarJugadorAEquipo(EquipoJugador equipoJugador) throws Exception;
-    List<EquipoJugador> listarEquiposJugadores() throws Exception;
-    void desasociarJugadorDeEquipo(Integer id) throws Exception;
+
+    List<EquipoJugadorDto> listarEquiposJugadores();
+
+    void asociarJugadorAEquipo(EquipoJugadorDto asociacion);
+
+    void desasociarJugadorDeEquipo(Integer equipoId, Integer jugadorId);
+
 }
